@@ -1,0 +1,1877 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Cabina Dual — El Respiro de Mamá</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Fraunces -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            cream: '#FAF7F2',
+            ivory: '#FFFFFF',
+            sand: '#F2ECE4',
+            sandBorder: '#E5DDD3',
+            terracotta: '#C96A4A',
+            terracottaDark: '#A85235',
+            terracottaSoft: '#F9ECE7',
+            sage: '#5E7D6B',
+            sageDark: '#476152',
+            sageSoft: '#EAF0EC',
+            charcoal: '#24211E',
+            charcoalDeep: '#181614',
+            warmGray: '#6E675F'
+          },
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            serif: ['Fraunces', 'serif']
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: #FAF7F2;
+      color: #24211E;
+      font-family: 'Inter', sans-serif;
+    }
+
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #D5C8BA;
+      border-radius: 999px;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 6px;
+      border-radius: 999px;
+      background: #E5DDD3;
+    }
+    input[type="range"].slider-terracotta::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #C96A4A;
+      border: 2px solid #FFFFFF;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+      margin-top: -6px;
+    }
+    input[type="range"].slider-sage::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #5E7D6B;
+      border: 2px solid #FFFFFF;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+      margin-top: -6px;
+    }
+
+    @keyframes pulse-rec {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(1.18); }
+    }
+    .rec-dot {
+      animation: pulse-rec 1.1s infinite ease-in-out;
+    }
+
+    /* Modo lectura alto contraste en Teleprompter */
+    .teleprompter-dark {
+      background-color: #181614 !important;
+      color: #F7F3EC !important;
+      border-color: #38332E !important;
+    }
+    .teleprompter-dark textarea {
+      color: #F7F3EC !important;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-cream text-charcoal selection:bg-terracottaSoft selection:text-terracottaDark">
+
+  <!-- ENCABEZADO DE CABINA -->
+  <header class="bg-ivory border-b border-sandBorder sticky top-0 z-30 shadow-xs">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      
+      <!-- Marca y Estado de Sala -->
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-gradient-to-br from-terracotta to-terracottaDark text-white flex items-center justify-center shrink-0 shadow-xs">
+          <i data-lucide="radio" class="w-5 h-5 sm:w-6 sm:h-6"></i>
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="font-serif text-base sm:text-lg font-bold text-charcoal truncate">
+              Cabina Dual — El Respiro de Mamá
+            </h1>
+            <span id="connectionModeBadge" class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-sand text-warmGray">
+              Sin Sala
+            </span>
+          </div>
+          <p class="text-xs text-warmGray truncate">
+            Grabación sincronizada (Itzel & Julio) + Teleprompter independiente (Máx. 16 min)
+          </p>
+        </div>
+      </div>
+
+      <!-- Indicador de Sala Activa -->
+      <div id="activeRoomPill" class="hidden items-center gap-2 bg-cream border border-sandBorder rounded-2xl px-3 py-1.5">
+        <div class="text-xs">
+          <span class="text-warmGray">Sala:</span>
+          <strong id="displayRoomCode" class="font-mono text-sm tracking-widest text-terracottaDark ml-1">----</strong>
+        </div>
+        <span class="text-sandBorder">|</span>
+        <div class="text-xs flex items-center gap-1.5">
+          <span id="displayRoleDot" class="w-2 h-2 rounded-full bg-terracotta"></span>
+          <strong id="displayRoleName" class="text-charcoal">Itzel</strong>
+        </div>
+        <button id="leaveRoomBtn" title="Cambiar sala o rol" class="ml-1 p-1 rounded-lg hover:bg-sand text-warmGray hover:text-charcoal cursor-pointer">
+          <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- BARRA DE RELOJ DE 16 MINUTOS Y CONTROLES DE GRABACIÓN -->
+    <div id="recordingBar" class="hidden bg-sand/60 border-t border-sandBorder px-3 sm:px-6 py-2.5">
+      <div class="max-w-7xl mx-auto flex flex-col gap-2">
+        
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <!-- Cronómetro y Meta 16:00 -->
+          <div class="flex items-center gap-3">
+            <div class="px-3.5 py-1.5 rounded-2xl bg-ivory border border-sandBorder shadow-2xs flex items-center gap-2">
+              <span id="recLiveDot" class="w-2.5 h-2.5 rounded-full bg-warmGray/40"></span>
+              <span id="mainTimerDisplay" class="font-mono text-lg sm:text-xl font-bold text-charcoal tracking-tight">00:00</span>
+              <span class="text-xs font-mono text-warmGray">/ 16:00</span>
+            </div>
+
+            <!-- Vúmetro en tiempo real del micrófono local -->
+            <div class="hidden sm:flex flex-col gap-1 w-28">
+              <div class="flex justify-between text-[10px] font-semibold text-warmGray">
+                <span id="micStatusText">Mic listo</span>
+                <span id="micDbText">0%</span>
+              </div>
+              <div class="w-full h-2 bg-ivory rounded-full overflow-hidden border border-sandBorder">
+                <div id="liveMicMeter" class="h-full bg-sage transition-all duration-75 w-0"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Botones de Acción en Vivo: Marcar Corte, Pausar/Reanudar y Grabar/Detener -->
+          <div class="flex flex-wrap items-center gap-2">
+            <!-- Marcar Corte / Error en vivo -->
+            <button
+              id="markCutBtn"
+              disabled
+              title="Guarda el minuto exacto si alguien tosió o hubo pausa larga"
+              class="px-3 py-2 rounded-xl bg-ivory hover:bg-terracottaSoft border border-sandBorder text-xs font-semibold text-charcoal flex items-center gap-1.5 transition cursor-pointer disabled:opacity-40 disabled:pointer-events-none"
+            >
+              <i data-lucide="flag" class="w-4 h-4 text-terracotta"></i>
+              <span>Marcar corte</span>
+              <span id="cutCountBadge" class="px-1.5 py-0.2 rounded-full bg-terracottaSoft text-terracottaDark text-[10px] font-bold">0</span>
+            </button>
+
+            <!-- Pausar / Reanudar Toma -->
+            <button
+              id="pauseResumeBtn"
+              disabled
+              class="px-3 py-2 rounded-xl bg-ivory hover:bg-sand border border-sandBorder text-xs font-semibold text-charcoal flex items-center gap-1.5 transition cursor-pointer disabled:opacity-40 disabled:pointer-events-none"
+            >
+              <i id="pauseResumeIcon" data-lucide="pause" class="w-4 h-4 text-warmGray"></i>
+              <span id="pauseResumeText">Pausar</span>
+            </button>
+
+            <!-- Botón Principal Grabar / Detener -->
+            <button
+              id="masterRecordBtn"
+              class="px-4 sm:px-5 py-2.5 rounded-xl bg-terracotta hover:bg-terracottaDark active:scale-[0.99] text-white text-xs sm:text-sm font-bold shadow-sm flex items-center gap-2 transition cursor-pointer"
+            >
+              <i id="masterRecordIcon" data-lucide="mic" class="w-4 h-4"></i>
+              <span id="masterRecordText">Grabar</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Barra de progreso de los 16 minutos -->
+        <div class="w-full h-1.5 bg-ivory rounded-full overflow-hidden border border-sandBorder/70">
+          <div id="sixteenMinProgressBar" class="h-full bg-sage transition-all duration-300 w-0"></div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- CONTENIDO PRINCIPAL -->
+  <main class="flex-1 max-w-7xl w-full mx-auto p-3 sm:p-6 flex flex-col gap-5">
+
+    <!-- PANTALLA 1: CONEXIÓN A SALA DUAL O MODO LOCAL -->
+    <section id="lobbySection" class="max-w-2xl w-full mx-auto my-auto py-4">
+      <div class="bg-ivory rounded-3xl border border-sandBorder p-5 sm:p-8 shadow-sm space-y-6">
+        
+        <div class="text-center space-y-2">
+          <span class="inline-block text-[11px] font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-terracottaSoft text-terracottaDark">
+            Cabina de Grabación Dual
+          </span>
+          <h2 class="font-serif text-2xl sm:text-3xl font-bold text-charcoal">
+            ¿Cómo van a grabar hoy?
+          </h2>
+          <p class="text-xs sm:text-sm text-warmGray max-w-md mx-auto">
+            Conecta dos teléfonos en la misma sala para que Itzel y Julio graben su voz de cerca con su propio teleprompter y las pistas se unan al terminar.
+          </p>
+        </div>
+
+        <!-- Selector de Rol (Paso 1) -->
+        <div class="space-y-2">
+          <label class="block text-xs font-bold uppercase tracking-wider text-warmGray">
+            1. Elige quién eres en este dispositivo
+          </label>
+          <div class="grid grid-cols-2 gap-3">
+            <button
+              type="button"
+              data-role="itzel"
+              class="role-select-btn p-4 rounded-2xl border-2 border-terracotta bg-terracottaSoft/50 text-left transition cursor-pointer flex items-center gap-3"
+            >
+              <div class="w-10 h-10 rounded-xl bg-terracotta text-white flex items-center justify-center shrink-0 font-serif font-bold text-lg">
+                I
+              </div>
+              <div>
+                <p class="font-bold text-sm text-charcoal">Itzel</p>
+                <p class="text-[11px] text-terracottaDark font-medium">Anfitriona</p>
+              </div>
+            </button>
+
+            <button
+              type="button"
+              data-role="julio"
+              class="role-select-btn p-4 rounded-2xl border-2 border-sandBorder bg-cream/60 hover:bg-cream text-left transition cursor-pointer flex items-center gap-3"
+            >
+              <div class="w-10 h-10 rounded-xl bg-sage text-white flex items-center justify-center shrink-0 font-serif font-bold text-lg">
+                J
+              </div>
+              <div>
+                <p class="font-bold text-sm text-charcoal">Julio</p>
+                <p class="text-[11px] text-sageDark font-medium">Co-host</p>
+              </div>
+            </button>
+          </div>
+        </div>
+
+        <!-- Opciones de Sala (Paso 2) -->
+        <div class="space-y-3 pt-2 border-t border-sandBorder">
+          <label class="block text-xs font-bold uppercase tracking-wider text-warmGray">
+            2. Crea una sala nueva o únete con el código del otro teléfono
+          </label>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <!-- Crear Sala Dual -->
+            <button
+              id="createRoomBtn"
+              class="p-4 rounded-2xl bg-charcoal hover:bg-black text-white text-left transition cursor-pointer flex flex-col justify-between gap-3 shadow-xs"
+            >
+              <div class="w-9 h-9 rounded-xl bg-white/15 flex items-center justify-center">
+                <i data-lucide="plus-circle" class="w-5 h-5 text-terracottaSoft"></i>
+              </div>
+              <div>
+                <p class="font-bold text-sm">Crear Sala Dual</p>
+                <p class="text-[11px] text-white/75 mt-0.5">Genera un código de 4 letras (ej. RESP) para el otro teléfono.</p>
+              </div>
+            </button>
+
+            <!-- Unirse a Sala Existente -->
+            <div class="p-4 rounded-2xl bg-cream border border-sandBorder flex flex-col justify-between gap-2.5">
+              <p class="font-bold text-sm text-charcoal">Entrar con Código</p>
+              <div class="flex gap-2">
+                <input
+                  id="joinCodeInput"
+                  type="text"
+                  maxlength="4"
+                  placeholder="Ej. RESP"
+                  class="w-full px-3 py-2 rounded-xl bg-ivory border border-sandBorder font-mono text-sm font-bold uppercase tracking-widest text-center focus:outline-none focus:border-terracotta"
+                />
+                <button
+                  id="joinRoomBtn"
+                  class="px-4 py-2 rounded-xl bg-terracotta hover:bg-terracottaDark text-white text-xs font-bold shrink-0 transition cursor-pointer"
+                >
+                  Entrar
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Modo Local / Un solo dispositivo -->
+          <div class="pt-2 text-center">
+            <button
+              id="startSoloModeBtn"
+              class="text-xs font-semibold text-warmGray hover:text-charcoal underline underline-offset-4 cursor-pointer inline-flex items-center gap-1.5"
+            >
+              <i data-lucide="smartphone" class="w-3.5 h-3.5"></i>
+              <span>Entrar en Modo Local (un solo dispositivo / ensayar guion)</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PANTALLA 2: ESTUDIO DE CABINA (PESTAÑAS: TELEPROMPTER | ESCALETA & SALA | UNIR PISTAS) -->
+    <section id="studioSection" class="hidden flex-1 flex flex-col gap-4">
+
+      <!-- Navegación por Pestañas Claras -->
+      <div class="bg-ivory p-1.5 rounded-2xl border border-sandBorder flex items-center gap-1.5 shadow-2xs overflow-x-auto">
+        <button
+          data-tab="teleprompter"
+          class="studio-tab-btn flex-1 min-w-[135px] py-2.5 px-3 rounded-xl bg-charcoal text-white text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 transition cursor-pointer"
+        >
+          <i data-lucide="scroll-text" class="w-4 h-4 text-terracottaSoft"></i>
+          <span>Teleprompter Dual</span>
+        </button>
+
+        <button
+          data-tab="rundown"
+          class="studio-tab-btn flex-1 min-w-[135px] py-2.5 px-3 rounded-xl text-warmGray hover:bg-sand/60 text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 transition cursor-pointer"
+        >
+          <i data-lucide="list-checks" class="w-4 h-4"></i>
+          <span>Escaleta & Sala</span>
+        </button>
+
+        <button
+          data-tab="mix"
+          class="studio-tab-btn flex-1 min-w-[135px] py-2.5 px-3 rounded-xl text-warmGray hover:bg-sand/60 text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 transition cursor-pointer relative"
+        >
+          <i data-lucide="sliders-horizontal" class="w-4 h-4"></i>
+          <span>Unir Pistas (.WAV)</span>
+          <span id="tracksReadyBadge" class="hidden px-1.5 py-0.5 rounded-full bg-sage text-white text-[10px] font-bold">
+            Listo
+          </span>
+        </button>
+      </div>
+
+      <!-- =================================================================== -->
+      <!-- PESTAÑA A: TELEPROMPTER DUAL INDEPENDIENTE (ITZEL Y JULIO)          -->
+      <!-- =================================================================== -->
+      <div id="tab-teleprompter" class="studio-tab-panel flex-1 flex flex-col gap-3">
+        
+        <!-- Barra de Controles del Teleprompter -->
+        <div class="bg-ivory rounded-2xl border border-sandBorder p-3 flex flex-wrap items-center justify-between gap-2.5 shadow-2xs">
+          
+          <!-- Izquierda: Botón MUY VISIBLE Cargar Guion Ejemplo + Selector de Vista -->
+          <div class="flex flex-wrap items-center gap-2">
+            <!-- BOTÓN DESTACADO CARGAR GUION EJEMPLO -->
+            <button
+              id="loadSampleScriptsBtn"
+              class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-amber-500 to-terracotta hover:from-amber-600 hover:to-terracottaDark text-white text-xs sm:text-sm font-bold shadow-sm flex items-center gap-1.5 transition cursor-pointer"
+            >
+              <i data-lucide="sparkles" class="w-4 h-4"></i>
+              <span>Cargar Guion Ejemplo</span>
+            </button>
+
+            <!-- Selector de Vista (Solo Mi Guion vs Vista Dual) -->
+            <div class="flex items-center gap-1 bg-cream p-1 rounded-xl border border-sandBorder">
+              <button
+                id="viewSingleScriptBtn"
+                class="px-3 py-1.5 rounded-lg bg-charcoal text-white text-xs font-semibold transition cursor-pointer"
+              >
+                Solo Mi Guion
+              </button>
+              <button
+                id="viewDualScriptBtn"
+                class="px-3 py-1.5 rounded-lg text-warmGray hover:text-charcoal text-xs font-semibold transition cursor-pointer"
+              >
+                Vista Dual
+              </button>
+            </div>
+          </div>
+
+          <!-- Derecha: Auto-Scroll, Tamaño de Letra (A- / A+) y Modo Oscuro de Lectura -->
+          <div class="flex flex-wrap items-center gap-2">
+            
+            <!-- Auto-Scroll Play/Pausa -->
+            <button
+              id="toggleAutoScrollBtn"
+              class="px-3 py-1.5 rounded-xl bg-sageSoft hover:bg-sage/20 border border-sage/30 text-sageDark text-xs font-bold flex items-center gap-1.5 transition cursor-pointer"
+            >
+              <i id="autoScrollIcon" data-lucide="play" class="w-3.5 h-3.5 fill-current"></i>
+              <span id="autoScrollLabel">Auto-scroll</span>
+            </button>
+
+            <!-- Velocidad de Scroll -->
+            <div class="flex items-center gap-1.5 bg-cream px-2.5 py-1.5 rounded-xl border border-sandBorder">
+              <span class="text-[11px] text-warmGray">Vel:</span>
+              <input id="scrollSpeedSlider" type="range" min="1" max="10" value="3" class="w-16 sm:w-20 slider-sage" />
+              <span id="scrollSpeedValue" class="text-[11px] font-mono font-bold text-charcoal w-4">3</span>
+            </div>
+
+            <!-- Tamaño de Fuente A- / A+ -->
+            <div class="flex items-center gap-1 bg-cream px-2 py-1 rounded-xl border border-sandBorder">
+              <button id="fontDecreaseBtn" title="Reducir tamaño de letra" class="px-2 py-1 rounded-lg hover:bg-sand text-xs font-bold text-charcoal cursor-pointer">
+                A-
+              </button>
+              <span id="fontSizeDisplay" class="text-[11px] font-mono font-bold px-1 text-warmGray">22px</span>
+              <button id="fontIncreaseBtn" title="Aumentar tamaño de letra" class="px-2 py-1 rounded-lg hover:bg-sand text-xs font-bold text-charcoal cursor-pointer">
+                A+
+              </button>
+            </div>
+
+            <!-- Modo Oscuro de Lectura -->
+            <button
+              id="toggleContrastBtn"
+              title="Activar / desactivar Modo Oscuro de Lectura"
+              class="px-2.5 py-1.5 rounded-xl bg-cream hover:bg-sand border border-sandBorder text-xs font-semibold text-charcoal flex items-center gap-1.5 transition cursor-pointer"
+            >
+              <i data-lucide="moon" class="w-3.5 h-3.5"></i>
+              <span class="hidden md:inline">Modo Oscuro</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Contenedor de Guiones Independientes (Itzel y Julio) -->
+        <div id="scriptsGridContainer" class="grid grid-cols-1 gap-4 flex-1 min-h-[430px]">
+          
+          <!-- PANEL GUION DE ITZEL -->
+          <div id="itzelScriptCard" class="teleprompter-card bg-ivory rounded-3xl border-2 border-terracotta/40 flex flex-col overflow-hidden shadow-xs relative">
+            <!-- Cabecera Guion Itzel -->
+            <div class="px-4 py-2.5 bg-terracottaSoft/60 border-b border-sandBorder flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="w-6 h-6 rounded-lg bg-terracotta text-white font-serif font-bold text-xs flex items-center justify-center">I</span>
+                <div>
+                  <h3 class="font-bold text-xs sm:text-sm text-charcoal">Guion de Itzel (Anfitriona)</h3>
+                  <span id="itzelSyncStatus" class="text-[10px] text-terracottaDark font-medium">Listo para leer o editar</span>
+                </div>
+              </div>
+
+              <div class="flex items-center gap-1.5">
+                <label class="px-2.5 py-1 rounded-lg bg-ivory hover:bg-sand border border-sandBorder text-[11px] font-semibold text-charcoal flex items-center gap-1 cursor-pointer transition">
+                  <i data-lucide="upload" class="w-3 h-3 text-terracotta"></i>
+                  <span>Subir .txt / .md</span>
+                  <input id="uploadItzelScript" type="file" accept=".txt,.md,text/plain" class="hidden" />
+                </label>
+                <button id="clearItzelScriptBtn" title="Limpiar guion de Itzel" class="p-1.5 rounded-lg hover:bg-sand text-warmGray hover:text-charcoal cursor-pointer">
+                  <i data-lucide="eraser" class="w-3.5 h-3.5"></i>
+                </button>
+              </div>
+            </div>
+
+            <!-- Línea Guía Visual de Lectura -->
+            <div class="pointer-events-none absolute left-0 right-0 top-[42%] h-12 border-y border-terracotta/25 bg-terracotta/5 z-10"></div>
+
+            <!-- Área Editable / Lectura de Itzel -->
+            <textarea
+              id="itzelScriptTextarea"
+              placeholder="Escribe, pega o sube aquí el guion de Itzel (o pulsa arriba 'Cargar Guion Ejemplo')..."
+              style="font-size: 22px; line-height: 1.65;"
+              class="flex-1 w-full p-5 sm:p-7 bg-transparent resize-none focus:outline-none font-sans font-medium text-charcoal leading-relaxed overflow-y-auto"
+            ></textarea>
+          </div>
+
+          <!-- PANEL GUION DE JULIO -->
+          <div id="julioScriptCard" class="teleprompter-card hidden bg-ivory rounded-3xl border-2 border-sage/40 flex flex-col overflow-hidden shadow-xs relative">
+            <!-- Cabecera Guion Julio -->
+            <div class="px-4 py-2.5 bg-sageSoft/60 border-b border-sandBorder flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="w-6 h-6 rounded-lg bg-sage text-white font-serif font-bold text-xs flex items-center justify-center">J</span>
+                <div>
+                  <h3 class="font-bold text-xs sm:text-sm text-charcoal">Guion de Julio (Co-host)</h3>
+                  <span id="julioSyncStatus" class="text-[10px] text-sageDark font-medium">Listo para leer o editar</span>
+                </div>
+              </div>
+
+              <div class="flex items-center gap-1.5">
+                <label class="px-2.5 py-1 rounded-lg bg-ivory hover:bg-sand border border-sandBorder text-[11px] font-semibold text-charcoal flex items-center gap-1 cursor-pointer transition">
+                  <i data-lucide="upload" class="w-3 h-3 text-sage"></i>
+                  <span>Subir .txt / .md</span>
+                  <input id="uploadJulioScript" type="file" accept=".txt,.md,text/plain" class="hidden" />
+                </label>
+                <button id="clearJulioScriptBtn" title="Limpiar guion de Julio" class="p-1.5 rounded-lg hover:bg-sand text-warmGray hover:text-charcoal cursor-pointer">
+                  <i data-lucide="eraser" class="w-3.5 h-3.5"></i>
+                </button>
+              </div>
+            </div>
+
+            <!-- Línea Guía Visual de Lectura -->
+            <div class="pointer-events-none absolute left-0 right-0 top-[42%] h-12 border-y border-sage/25 bg-sage/5 z-10"></div>
+
+            <!-- Área Editable / Lectura de Julio -->
+            <textarea
+              id="julioScriptTextarea"
+              placeholder="Escribe, pega o sube aquí las preguntas, réplicas y notas de Julio (o pulsa arriba 'Cargar Guion Ejemplo')..."
+              style="font-size: 22px; line-height: 1.65;"
+              class="flex-1 w-full p-5 sm:p-7 bg-transparent resize-none focus:outline-none font-sans font-medium text-charcoal leading-relaxed overflow-y-auto"
+            ></textarea>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- =================================================================== -->
+      <!-- PESTAÑA B: ESCALETA DE 16 MINUTOS, ESTADO DE SALA Y MARCADORES      -->
+      <!-- =================================================================== -->
+      <div id="tab-rundown" class="studio-tab-panel hidden grid-cols-1 lg:grid-cols-3 gap-4">
+        
+        <!-- Columna 1: Estado de Participantes en Sala + Marcadores de Corte -->
+        <div class="bg-ivory rounded-3xl border border-sandBorder p-5 shadow-2xs space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="font-serif font-bold text-base text-charcoal">Cabina en Vivo</h3>
+            <span id="roomCodeCardBadge" class="font-mono text-xs font-bold px-2.5 py-1 rounded-lg bg-terracottaSoft text-terracottaDark">
+              LOCAL
+            </span>
+          </div>
+
+          <div class="space-y-3">
+            <!-- Tarjeta Participante Itzel -->
+            <div class="p-3.5 rounded-2xl bg-cream border border-sandBorder flex items-center justify-between">
+              <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-xl bg-terracotta text-white font-serif font-bold flex items-center justify-center">I</div>
+                <div>
+                  <p class="font-bold text-sm text-charcoal">Itzel (Anfitriona)</p>
+                  <p id="itzelPresenceText" class="text-xs text-warmGray">Esperando conexión...</p>
+                </div>
+              </div>
+              <span id="itzelPresenceDot" class="w-3 h-3 rounded-full bg-sandBorder"></span>
+            </div>
+
+            <!-- Tarjeta Participante Julio -->
+            <div class="p-3.5 rounded-2xl bg-cream border border-sandBorder flex items-center justify-between">
+              <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-xl bg-sage text-white font-serif font-bold flex items-center justify-center">J</div>
+                <div>
+                  <p class="font-bold text-sm text-charcoal">Julio (Co-host)</p>
+                  <p id="julioPresenceText" class="text-xs text-warmGray">Esperando conexión...</p>
+                </div>
+              </div>
+              <span id="julioPresenceDot" class="w-3 h-3 rounded-full bg-sandBorder"></span>
+            </div>
+          </div>
+
+          <!-- Lista de Marcadores de Cortes en Vivo -->
+          <div class="pt-3 border-t border-sandBorder space-y-2">
+            <div class="flex items-center justify-between">
+              <h4 class="text-xs font-bold uppercase tracking-wider text-warmGray flex items-center gap-1.5">
+                <i data-lucide="flag" class="w-3.5 h-3.5 text-terracotta"></i>
+                <span>Marcadores de Corte</span>
+              </h4>
+              <button id="clearMarkersBtn" class="text-[11px] text-warmGray hover:text-charcoal underline cursor-pointer">
+                Limpiar
+              </button>
+            </div>
+            <div id="markersList" class="space-y-1.5 max-h-48 overflow-y-auto text-xs">
+              <p class="text-warmGray italic py-2">Aún no hay marcas. Pulsa "Marcar corte" mientras graban si hay algún error.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Columna 2 y 3: Escaleta Estructurada de 16 Minutos -->
+        <div class="lg:col-span-2 bg-ivory rounded-3xl border border-sandBorder p-5 shadow-2xs flex flex-col gap-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="font-serif font-bold text-base sm:text-lg text-charcoal">Escaleta de 16 Minutos</h3>
+              <p class="text-xs text-warmGray">Los 4 bloques sugeridos del episodio (editables en vivo)</p>
+            </div>
+            <button id="addRundownBlockBtn" class="px-3 py-1.5 rounded-xl bg-sageSoft hover:bg-sage/20 text-sageDark text-xs font-bold flex items-center gap-1.5 cursor-pointer">
+              <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+              <span>Añadir Bloque</span>
+            </button>
+          </div>
+
+          <div id="rundownBlocksContainer" class="space-y-2.5 flex-1">
+            <!-- Bloques renderizados dinámicamente -->
+          </div>
+        </div>
+
+      </div>
+
+      <!-- =================================================================== -->
+      <!-- PESTAÑA C: UNIR PISTAS Y DESCARGAR (.WAV) — ITZEL Y JULIO           -->
+      <!-- =================================================================== -->
+      <div id="tab-mix" class="studio-tab-panel hidden flex-col gap-4">
+        <div class="bg-ivory rounded-3xl border border-sandBorder p-5 sm:p-6 shadow-2xs space-y-5">
+          
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-sandBorder pb-4">
+            <div>
+              <h3 class="font-serif text-lg sm:text-xl font-bold text-charcoal">Ensamblador y Unión de Voces</h3>
+              <p class="text-xs text-warmGray mt-0.5">
+                Combina la grabación de Itzel y la de Julio en una sola pista estéreo balanceada lista para el Estudio de Edición.
+              </p>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+              <button
+                id="previewMixBtn"
+                disabled
+                class="px-4 py-2.5 rounded-2xl bg-sageSoft hover:bg-sage/20 border border-sage/30 text-sageDark text-xs sm:text-sm font-bold flex items-center gap-1.5 transition cursor-pointer disabled:opacity-40 disabled:pointer-events-none"
+              >
+                <i id="previewMixIcon" data-lucide="play" class="w-4 h-4 fill-current"></i>
+                <span id="previewMixText">Escuchar Mezcla</span>
+              </button>
+
+              <button
+                id="exportMergedWavBtn"
+                disabled
+                class="px-5 py-2.5 rounded-2xl bg-terracotta hover:bg-terracottaDark text-white text-xs sm:text-sm font-bold shadow-sm flex items-center gap-2 transition cursor-pointer disabled:opacity-40 disabled:pointer-events-none"
+              >
+                <i data-lucide="download" class="w-4 h-4"></i>
+                <span>Unir y Descargar Episodio (.WAV)</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Reproductor de Vista Previa Mezclada -->
+          <div id="mergedPreviewBox" class="hidden p-3.5 rounded-2xl bg-cream border border-sandBorder space-y-1.5">
+            <p class="text-xs font-bold text-charcoal flex items-center gap-1.5">
+              <i data-lucide="headphones" class="w-3.5 h-3.5 text-sage"></i>
+              <span>Vista previa de las voces unidas (Itzel + Julio)</span>
+            </p>
+            <audio id="mergedPreviewAudio" controls class="w-full h-9"></audio>
+          </div>
+
+          <!-- Pistas Individuales (Itzel y Julio) -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            
+            <!-- Pista Itzel -->
+            <div class="p-4 rounded-2xl bg-terracottaSoft/35 border border-terracotta/30 space-y-3">
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2.5">
+                  <div class="w-9 h-9 rounded-xl bg-terracotta text-white font-serif font-bold flex items-center justify-center">I</div>
+                  <div>
+                    <h4 class="font-bold text-sm text-charcoal">Pista de Itzel</h4>
+                    <p id="itzelTrackStatus" class="text-xs text-warmGray">Sin audio capturado aún</p>
+                  </div>
+                </div>
+                <label class="px-2.5 py-1.5 rounded-xl bg-ivory hover:bg-sand border border-sandBorder text-[11px] font-semibold text-charcoal cursor-pointer flex items-center gap-1 shrink-0">
+                  <i data-lucide="upload" class="w-3 h-3 text-terracotta"></i>
+                  <span>Subir audio de Itzel</span>
+                  <input id="manualUploadItzelAudio" type="file" accept="audio/*" class="hidden" />
+                </label>
+              </div>
+
+              <audio id="itzelAudioPlayer" controls class="w-full h-9 hidden"></audio>
+
+              <div class="pt-1">
+                <div class="flex justify-between text-xs text-warmGray mb-1">
+                  <span>Volumen de Itzel en mezcla</span>
+                  <span id="itzelGainLabel" class="font-mono font-bold text-charcoal">100%</span>
+                </div>
+                <input id="itzelGainSlider" type="range" min="50" max="150" value="100" class="w-full slider-terracotta" />
+              </div>
+            </div>
+
+            <!-- Pista Julio -->
+            <div class="p-4 rounded-2xl bg-sageSoft/35 border border-sage/30 space-y-3">
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2.5">
+                  <div class="w-9 h-9 rounded-xl bg-sage text-white font-serif font-bold flex items-center justify-center">J</div>
+                  <div>
+                    <h4 class="font-bold text-sm text-charcoal">Pista de Julio</h4>
+                    <p id="julioTrackStatus" class="text-xs text-warmGray">Sin audio capturado aún</p>
+                  </div>
+                </div>
+                <label class="px-2.5 py-1.5 rounded-xl bg-ivory hover:bg-sand border border-sandBorder text-[11px] font-semibold text-charcoal cursor-pointer flex items-center gap-1 shrink-0">
+                  <i data-lucide="upload" class="w-3 h-3 text-sage"></i>
+                  <span>Subir audio de Julio</span>
+                  <input id="manualUploadJulioAudio" type="file" accept="audio/*" class="hidden" />
+                </label>
+              </div>
+
+              <audio id="julioAudioPlayer" controls class="w-full h-9 hidden"></audio>
+
+              <div class="pt-1">
+                <div class="flex justify-between text-xs text-warmGray mb-1">
+                  <span>Volumen de Julio en mezcla</span>
+                  <span id="julioGainLabel" class="font-mono font-bold text-charcoal">100%</span>
+                </div>
+                <input id="julioGainSlider" type="range" min="50" max="150" value="100" class="w-full slider-sage" />
+              </div>
+            </div>
+
+          </div>
+
+          <!-- Ajuste Fino de Sincronización entre Teléfonos -->
+          <div class="p-4 rounded-2xl bg-cream border border-sandBorder flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h4 class="font-bold text-xs sm:text-sm text-charcoal flex items-center gap-1.5">
+                <i data-lucide="clock" class="w-4 h-4 text-terracotta"></i>
+                <span>Ajuste Fino de Alineación (Opcional)</span>
+              </h4>
+              <p class="text-[11px] text-warmGray mt-0.5">
+                Si un teléfono empezó unas décimas de segundo antes o después, recorre la pista de Julio aquí.
+              </p>
+            </div>
+            <div class="flex items-center gap-3 shrink-0">
+              <input id="syncOffsetSlider" type="range" min="-2000" max="2000" step="50" value="0" class="w-36 sm:w-44 slider-terracotta" />
+              <span id="syncOffsetLabel" class="font-mono text-xs font-bold bg-ivory px-2.5 py-1 rounded-lg border border-sandBorder min-w-[68px] text-center">
+                0 ms
+              </span>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+    </section>
+  </main>
+
+  <!-- CONTENEDOR DE NOTIFICACIONES TOAST -->
+  <div id="toastContainer" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-xs w-full pointer-events-none"></div>
+
+  <!-- FIREBASE + LÓGICA PRINCIPAL DE LA CABINA DUAL -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import {
+      getFirestore,
+      doc,
+      setDoc,
+      getDoc,
+      updateDoc,
+      onSnapshot
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    lucide.createIcons();
+
+    // ============================================================================
+    // CONFIGURACIÓN DE FIREBASE (CON RESPALDO A MODO LOCAL SI NO HAY CONFIG)
+    // ============================================================================
+    let db = null;
+    let auth = null;
+    let currentUser = null;
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'el-respiro-de-mama';
+
+    async function initCloudServices() {
+      try {
+        if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+          const firebaseConfig = JSON.parse(__firebase_config);
+          const app = initializeApp(firebaseConfig);
+          db = getFirestore(app);
+          auth = getAuth(app);
+
+          if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+            const cred = await signInWithCustomToken(auth, __initial_auth_token);
+            currentUser = cred.user;
+          } else {
+            const cred = await signInAnonymously(auth);
+            currentUser = cred.user;
+          }
+        }
+      } catch (err) {
+        console.warn('Iniciando en modo local sin nube:', err);
+        db = null;
+      }
+    }
+
+    // ============================================================================
+    // ESTADO GLOBAL DE LA CABINA
+    // ============================================================================
+    const MAX_EPISODE_SECONDS = 16 * 60; // 16:00 minutos
+
+    const state = {
+      selectedRole: 'itzel', // 'itzel' | 'julio'
+      mode: 'none', // 'none' | 'cloud' | 'solo'
+      roomCode: null,
+      unsubscribeRoom: null,
+
+      // Grabación con soporte de Pausa/Reanudación
+      isRecording: false,
+      isPaused: false,
+      accumulatedElapsedMs: 0,
+      segmentStartTime: 0,
+      recTimerInterval: null,
+      mediaRecorder: null,
+      micStream: null,
+      audioCtx: null,
+      recordedChunks: [],
+      warned14: false,
+
+      // Buffers y Blobs de ambos participantes (Itzel y Julio)
+      tracks: {
+        itzel: { blob: null, buffer: null, duration: 0, url: null },
+        julio: { blob: null, buffer: null, duration: 0, url: null }
+      },
+
+      // Teleprompter
+      scriptView: 'single', // 'single' | 'dual'
+      fontSize: 22,
+      darkReader: false,
+      autoScrollActive: false,
+      scrollSpeed: 3,
+      autoScrollRaf: null,
+      scriptSaveTimeout: null,
+
+      // Escaleta de 16 Minutos (4 bloques sugeridos)
+      rundown: [
+        { time: '00:00 - 02:00', title: '1. Bienvenida y Respiro', note: 'Saludo cálido de Itzel y presentación del tema con Julio.' },
+        { time: '02:00 - 10:00', title: '2. Tema Central con Itzel', note: 'Por qué el desvelo te cambia el rostro: cortisol, hidratación y circulación.' },
+        { time: '10:00 - 14:00', title: '3. Tip Práctico y Preguntas', note: 'Rutina rescatadora de 3 pasos y preguntas de Julio.' },
+        { time: '14:00 - 16:00', title: '4. Cierre y Despedida', note: 'Mensaje final de autocuidado sin culpas y despedida del episodio.' }
+      ],
+      markers: [],
+
+      // Mezcla
+      itzelGain: 1.0,
+      julioGain: 1.0,
+      syncOffsetMs: 0
+    };
+
+    // ============================================================================
+    // UTILIDADES Y NOTIFICACIONES
+    // ============================================================================
+    function showToast(msg, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      const el = document.createElement('div');
+      const styles = {
+        info: 'bg-charcoal text-white',
+        success: 'bg-sageDark text-white',
+        warm: 'bg-terracottaDark text-white',
+        amber: 'bg-amber-600 text-white',
+        error: 'bg-red-700 text-white'
+      };
+      el.className = `px-4 py-3 rounded-2xl shadow-lg text-xs font-medium transition-all duration-300 transform translate-y-2 opacity-0 pointer-events-auto ${styles[type] || styles.info}`;
+      el.textContent = msg;
+      container.appendChild(el);
+      requestAnimationFrame(() => el.classList.remove('translate-y-2', 'opacity-0'));
+      setTimeout(() => {
+        el.classList.add('opacity-0', 'translate-y-2');
+        setTimeout(() => el.remove(), 300);
+      }, 3300);
+    }
+
+    function formatMMSS(sec) {
+      const s = Math.max(0, Math.floor(sec));
+      const m = Math.floor(s / 60);
+      const r = s % 60;
+      return `${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
+    }
+
+    function generateRoomCode() {
+      const letters = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
+      let code = '';
+      for (let i = 0; i < 4; i++) {
+        code += letters[Math.floor(Math.random() * letters.length)];
+      }
+      return code;
+    }
+
+    function getAudioContext() {
+      if (!state.audioCtx) {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        state.audioCtx = new AudioCtx();
+      }
+      if (state.audioCtx.state === 'suspended') {
+        state.audioCtx.resume();
+      }
+      return state.audioCtx;
+    }
+
+    function saveBackupToIndexedDB(role, blob) {
+      try {
+        const req = indexedDB.open('RespiroCabinaBackupDB', 1);
+        req.onupgradeneeded = (e) => {
+          const idb = e.target.result;
+          if (!idb.objectStoreNames.contains('recordings')) {
+            idb.createObjectStore('recordings');
+          }
+        };
+        req.onsuccess = (e) => {
+          const idb = e.target.result;
+          const tx = idb.transaction('recordings', 'readwrite');
+          tx.objectStore('recordings').put({ blob, timestamp: Date.now() }, `latest_${role}`);
+        };
+      } catch (_) {}
+    }
+
+    // ============================================================================
+    // GESTIÓN DE SALA DUAL (LOBBY Y SINCRONIZACIÓN FIRESTORE)
+    // ============================================================================
+    document.querySelectorAll('.role-select-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.selectedRole = btn.dataset.role;
+        document.querySelectorAll('.role-select-btn').forEach(b => {
+          const isItzel = b.dataset.role === 'itzel';
+          const active = b.dataset.role === state.selectedRole;
+          b.className = `role-select-btn p-4 rounded-2xl border-2 text-left transition cursor-pointer flex items-center gap-3 ${
+            active
+              ? isItzel
+                ? 'border-terracotta bg-terracottaSoft/50'
+                : 'border-sage bg-sageSoft/50'
+              : 'border-sandBorder bg-cream/60 hover:bg-cream'
+          }`;
+        });
+      });
+    });
+
+    function getRoomDocRef(code) {
+      return doc(db, 'artifacts', appId, 'public', 'data', 'podcast_rooms', code);
+    }
+
+    // Crear Sala Dual
+    document.getElementById('createRoomBtn').addEventListener('click', async () => {
+      if (!db || !currentUser) {
+        enterStudio('solo', 'LOCAL');
+        showToast('Modo Local activado para grabar y ensayar.', 'warm');
+        return;
+      }
+
+      const code = generateRoomCode();
+      const roomRef = getRoomDocRef(code);
+
+      try {
+        await setDoc(roomRef, {
+          code,
+          createdAt: Date.now(),
+          isRecording: false,
+          recordingStartedAt: null,
+          itzelOnline: state.selectedRole === 'itzel',
+          julioOnline: state.selectedRole === 'julio',
+          itzelScript: '',
+          julioScript: '',
+          rundown: state.rundown,
+          markers: []
+        });
+
+        subscribeToRoom(code);
+        enterStudio('cloud', code);
+        showToast(`Sala ${code} creada. Comparte este código con el otro teléfono.`, 'success');
+      } catch (err) {
+        console.error(err);
+        showToast('Entrando en Modo Local.', 'warm');
+        enterStudio('solo', 'LOCAL');
+      }
+    });
+
+    // Unirse a Sala Existente
+    document.getElementById('joinRoomBtn').addEventListener('click', async () => {
+      const rawCode = document.getElementById('joinCodeInput').value.trim().toUpperCase();
+      if (rawCode.length !== 4) {
+        showToast('Escribe el código de 4 letras de la sala.', 'warm');
+        return;
+      }
+      if (!db || !currentUser) {
+        showToast('Sin conexión a sala remota. Usa Modo Local.', 'error');
+        return;
+      }
+
+      try {
+        const roomRef = getRoomDocRef(rawCode);
+        const snap = await getDoc(roomRef);
+        if (!snap.exists()) {
+          showToast(`No existe ninguna sala con el código "${rawCode}".`, 'error');
+          return;
+        }
+
+        const roleField = state.selectedRole === 'itzel' ? 'itzelOnline' : 'julioOnline';
+        await updateDoc(roomRef, { [roleField]: true });
+
+        subscribeToRoom(rawCode);
+        enterStudio('cloud', rawCode);
+        showToast(`Conectado a la sala ${rawCode} como ${state.selectedRole === 'itzel' ? 'Itzel' : 'Julio'}`, 'success');
+      } catch (err) {
+        console.error(err);
+        showToast('No se pudo entrar a la sala.', 'error');
+      }
+    });
+
+    // Modo Local
+    document.getElementById('startSoloModeBtn').addEventListener('click', () => {
+      enterStudio('solo', 'LOCAL');
+      showToast('Modo Local activado: ideal para ensayar o grabar en un teléfono.', 'info');
+    });
+
+    function subscribeToRoom(code) {
+      if (state.unsubscribeRoom) state.unsubscribeRoom();
+      const roomRef = getRoomDocRef(code);
+
+      state.unsubscribeRoom = onSnapshot(
+        roomRef,
+        (snap) => {
+          if (!snap.exists()) return;
+          const data = snap.data();
+
+          updatePresenceUI('itzel', !!data.itzelOnline);
+          updatePresenceUI('julio', !!data.julioOnline);
+
+          const itzelBox = document.getElementById('itzelScriptTextarea');
+          const julioBox = document.getElementById('julioScriptTextarea');
+
+          if (document.activeElement !== itzelBox && typeof data.itzelScript === 'string' && itzelBox.value !== data.itzelScript) {
+            itzelBox.value = data.itzelScript;
+          }
+          if (document.activeElement !== julioBox && typeof data.julioScript === 'string' && julioBox.value !== data.julioScript) {
+            julioBox.value = data.julioScript;
+          }
+
+          if (Array.isArray(data.rundown)) {
+            state.rundown = data.rundown;
+            renderRundownBlocks();
+          }
+          if (Array.isArray(data.markers)) {
+            state.markers = data.markers;
+            renderMarkersList();
+          }
+
+          if (data.isRecording && !state.isRecording) {
+            startLocalRecording(false);
+          } else if (!data.isRecording && state.isRecording) {
+            stopLocalRecording(false);
+          }
+        },
+        (error) => {
+          console.error('Error escuchando sala:', error);
+        }
+      );
+    }
+
+    function updatePresenceUI(role, isOnline) {
+      const textEl = document.getElementById(`${role}PresenceText`);
+      const dotEl = document.getElementById(`${role}PresenceDot`);
+      if (isOnline) {
+        textEl.textContent = 'Conectado en cabina';
+        textEl.className = 'text-xs text-sageDark font-semibold';
+        dotEl.className = 'w-3 h-3 rounded-full bg-sage';
+      } else {
+        textEl.textContent = 'Esperando conexión...';
+        textEl.className = 'text-xs text-warmGray';
+        dotEl.className = 'w-3 h-3 rounded-full bg-sandBorder';
+      }
+    }
+
+    function enterStudio(mode, roomCode) {
+      state.mode = mode;
+      state.roomCode = roomCode;
+
+      document.getElementById('lobbySection').classList.add('hidden');
+      document.getElementById('studioSection').classList.remove('hidden');
+      document.getElementById('recordingBar').classList.remove('hidden');
+
+      const pill = document.getElementById('activeRoomPill');
+      pill.classList.remove('hidden');
+      pill.classList.add('flex');
+
+      document.getElementById('displayRoomCode').textContent = roomCode;
+      document.getElementById('roomCodeCardBadge').textContent = roomCode;
+      document.getElementById('displayRoleName').textContent = state.selectedRole === 'itzel' ? 'Itzel' : 'Julio';
+      document.getElementById('displayRoleDot').className = `w-2 h-2 rounded-full ${
+        state.selectedRole === 'itzel' ? 'bg-terracotta' : 'bg-sage'
+      }`;
+
+      const modeBadge = document.getElementById('connectionModeBadge');
+      modeBadge.textContent = mode === 'cloud' ? 'Sala Dual Activa' : 'Modo Local';
+      modeBadge.className = `text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full ${
+        mode === 'cloud' ? 'bg-sageSoft text-sageDark' : 'bg-terracottaSoft text-terracottaDark'
+      }`;
+
+      if (mode === 'solo') {
+        updatePresenceUI(state.selectedRole, true);
+      }
+
+      applyScriptViewMode('single');
+      renderRundownBlocks();
+      renderMarkersList();
+    }
+
+    document.getElementById('leaveRoomBtn').addEventListener('click', () => {
+      if (state.isRecording) {
+        showToast('Detén la grabación antes de salir de la sala.', 'warm');
+        return;
+      }
+      if (state.unsubscribeRoom) {
+        state.unsubscribeRoom();
+        state.unsubscribeRoom = null;
+      }
+      state.mode = 'none';
+      document.getElementById('studioSection').classList.add('hidden');
+      document.getElementById('recordingBar').classList.add('hidden');
+      document.getElementById('activeRoomPill').classList.add('hidden');
+      document.getElementById('lobbySection').classList.remove('hidden');
+    });
+
+    // ============================================================================
+    // NAVEGACIÓN DE PESTAÑAS DEL ESTUDIO
+    // ============================================================================
+    document.querySelectorAll('.studio-tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const target = btn.dataset.tab;
+
+        document.querySelectorAll('.studio-tab-btn').forEach(b => {
+          b.classList.remove('bg-charcoal', 'text-white');
+          b.classList.add('text-warmGray', 'hover:bg-sand/60');
+        });
+        btn.classList.add('bg-charcoal', 'text-white');
+        btn.classList.remove('text-warmGray', 'hover:bg-sand/60');
+
+        document.querySelectorAll('.studio-tab-panel').forEach(panel => {
+          panel.classList.add('hidden');
+          panel.classList.remove('grid', 'flex');
+        });
+
+        const activePanel = document.getElementById(`tab-${target}`);
+        activePanel.classList.remove('hidden');
+        if (target === 'rundown') {
+          activePanel.classList.add('grid');
+        } else {
+          activePanel.classList.add('flex');
+        }
+      });
+    });
+
+    // ============================================================================
+    // TELEPROMPTER DUAL INDEPENDIENTE (ITZEL Y JULIO)
+    // ============================================================================
+    function applyScriptViewMode(viewMode) {
+      state.scriptView = viewMode;
+      const singleBtn = document.getElementById('viewSingleScriptBtn');
+      const dualBtn = document.getElementById('viewDualScriptBtn');
+      const grid = document.getElementById('scriptsGridContainer');
+      const itzelCard = document.getElementById('itzelScriptCard');
+      const julioCard = document.getElementById('julioScriptCard');
+
+      if (viewMode === 'single') {
+        singleBtn.className = 'px-3 py-1.5 rounded-lg bg-charcoal text-white text-xs font-semibold transition cursor-pointer';
+        dualBtn.className = 'px-3 py-1.5 rounded-lg text-warmGray hover:text-charcoal text-xs font-semibold transition cursor-pointer';
+        grid.className = 'grid grid-cols-1 gap-4 flex-1 min-h-[430px]';
+
+        if (state.selectedRole === 'itzel') {
+          itzelCard.classList.remove('hidden');
+          julioCard.classList.add('hidden');
+        } else {
+          julioCard.classList.remove('hidden');
+          itzelCard.classList.add('hidden');
+        }
+      } else {
+        dualBtn.className = 'px-3 py-1.5 rounded-lg bg-charcoal text-white text-xs font-semibold transition cursor-pointer';
+        singleBtn.className = 'px-3 py-1.5 rounded-lg text-warmGray hover:text-charcoal text-xs font-semibold transition cursor-pointer';
+        grid.className = 'grid grid-cols-1 md:grid-cols-2 gap-4 flex-1 min-h-[430px]';
+        itzelCard.classList.remove('hidden');
+        julioCard.classList.remove('hidden');
+      }
+    }
+
+    document.getElementById('viewSingleScriptBtn').addEventListener('click', () => applyScriptViewMode('single'));
+    document.getElementById('viewDualScriptBtn').addEventListener('click', () => applyScriptViewMode('dual'));
+
+    function setupScriptFileUpload(inputId, textareaId, roleKey) {
+      document.getElementById(inputId).addEventListener('change', async (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        try {
+          const text = await file.text();
+          document.getElementById(textareaId).value = text;
+          syncScriptToCloud(roleKey, text);
+          showToast(`Guion cargado para ${roleKey === 'itzel' ? 'Itzel' : 'Julio'}`, 'success');
+        } catch (err) {
+          showToast('No se pudo leer el archivo de texto.', 'error');
+        }
+        e.target.value = '';
+      });
+    }
+
+    setupScriptFileUpload('uploadItzelScript', 'itzelScriptTextarea', 'itzel');
+    setupScriptFileUpload('uploadJulioScript', 'julioScriptTextarea', 'julio');
+
+    function syncScriptToCloud(roleKey, text) {
+      const statusEl = document.getElementById(`${roleKey}SyncStatus`);
+      if (state.mode !== 'cloud' || !db || !state.roomCode) {
+        statusEl.textContent = 'Guardado localmente';
+        return;
+      }
+      statusEl.textContent = 'Guardando...';
+      clearTimeout(state.scriptSaveTimeout);
+      state.scriptSaveTimeout = setTimeout(async () => {
+        try {
+          const field = roleKey === 'itzel' ? 'itzelScript' : 'julioScript';
+          await updateDoc(getRoomDocRef(state.roomCode), { [field]: text });
+          statusEl.textContent = 'Sincronizado en sala';
+        } catch (_) {
+          statusEl.textContent = 'Guardado local';
+        }
+      }, 450);
+    }
+
+    document.getElementById('itzelScriptTextarea').addEventListener('input', (e) => {
+      syncScriptToCloud('itzel', e.target.value);
+    });
+
+    document.getElementById('julioScriptTextarea').addEventListener('input', (e) => {
+      syncScriptToCloud('julio', e.target.value);
+    });
+
+    document.getElementById('clearItzelScriptBtn').addEventListener('click', () => {
+      document.getElementById('itzelScriptTextarea').value = '';
+      syncScriptToCloud('itzel', '');
+    });
+
+    document.getElementById('clearJulioScriptBtn').addEventListener('click', () => {
+      document.getElementById('julioScriptTextarea').value = '';
+      syncScriptToCloud('julio', '');
+    });
+
+    // BOTÓN DESTACADO: CARGAR GUION EJEMPLO (ITZEL Y JULIO)
+    document.getElementById('loadSampleScriptsBtn').addEventListener('click', () => {
+      const itzelSample = `EPISODIO: Mamá agotada, piel apagada: Por qué el desvelo te cambia el rostro (y cómo rescatarlo)
+
+[00:00 - BIENVENIDA Y RESPIRO]
+Hola, mamá. Bienvenida a El Respiro de Mamá, ese ratito del día donde bajamos el ritmo, respiramos hondo y hablamos sin culpas de lo que pasa con nuestro cuerpo y nuestra piel. Hoy estoy aquí con Julio para platicar de algo que todas hemos vivido.
+
+[02:00 - TEMA CENTRAL: POR QUÉ EL DESVELO TE CAMBIA EL ROSTRO]
+¿Te has visto al espejo después de una noche de desvelo y sientes que tu cara cambió de la noche a la mañana? No es tu imaginación. Cuando dormimos poco o de forma interrumpida:
+• Sube el cortisol (la hormona del estrés) y debilita tu barrera cutánea.
+• Pierdes hidratación más rápido y el rostro se ve opaco o tirante.
+• La microcirculación se vuelve lenta, por eso aparecen ojeras marcadas y ligera inflamación.
+
+[10:00 - TIP PRÁCTICO RESCATADOR EN 3 PASOS]
+No necesitas una rutina eterna ni diez frascos distintos:
+1. Limpieza suave sin tallar ni usar agua muy caliente.
+2. Hidratación con ácido hialurónico o ceramidas sobre la piel ligeramente húmeda.
+3. Protector solar todos los días, incluso si te quedas en casa.
+
+[14:00 - CIERRE Y DESPEDIDA]
+Recuerda que cuidarte no es un lujo, es recargar energía para ti. Nos escuchamos en el próximo respiro.`;
+
+      const julioSample = `EPISODIO: Mamá agotada, piel apagada: Por qué el desvelo te cambia el rostro (y cómo rescatarlo)
+
+[00:45 - ENTRADA DE JULIO]
+¡Hola a todas! Qué gusto acompañarlas hoy. Y es que este tema nos lo pidieron muchísimo: cuando duermes tres horas cortadas porque el bebé lloró o hubo mil pendientes, ¿por qué se nota directo en la cara y qué podemos hacer sin complicarnos?
+
+[04:30 - PREGUNTA DE JULIO PARA ITZEL]
+Oye Itzel, mucha gente piensa que con ponerse un poco más de corrector o tomar tres cafés ya quedó, pero ¿qué pasa realmente en la piel cuando solo tapamos el cansancio sin hidratar primero?
+
+[11:30 - REACCIÓN Y PREGUNTA PRÁCTICA DE JULIO]
+Me encanta eso de los 3 pasos reales, porque cuando tienes cinco minutos en la mañana antes de salir corriendo, lo práctico es lo único que de verdad se cumple. ¿Hay algún ingrediente que debamos evitar en días de mucho desvelo?
+
+[14:45 - DESPEDIDA DE JULIO]
+Gracias por regalarse estos 16 minutos con nosotros. Escríbannos sus dudas para el próximo episodio y ¡nos escuchamos muy pronto!`;
+
+      document.getElementById('itzelScriptTextarea').value = itzelSample;
+      document.getElementById('julioScriptTextarea').value = julioSample;
+      syncScriptToCloud('itzel', itzelSample);
+      syncScriptToCloud('julio', julioSample);
+
+      // Cambiar automáticamente a Vista Dual para que vea ambos guiones cargados
+      applyScriptViewMode('dual');
+      showToast('¡Guion ejemplo cargado para Itzel y Julio!', 'success');
+    });
+
+    // Controles de tamaño de letra (A- / A+) y Modo Oscuro de Lectura
+    function updateScriptTypography() {
+      document.getElementById('fontSizeDisplay').textContent = `${state.fontSize}px`;
+      document.getElementById('itzelScriptTextarea').style.fontSize = `${state.fontSize}px`;
+      document.getElementById('julioScriptTextarea').style.fontSize = `${state.fontSize}px`;
+    }
+
+    document.getElementById('fontIncreaseBtn').addEventListener('click', () => {
+      state.fontSize = Math.min(42, state.fontSize + 2);
+      updateScriptTypography();
+    });
+
+    document.getElementById('fontDecreaseBtn').addEventListener('click', () => {
+      state.fontSize = Math.max(16, state.fontSize - 2);
+      updateScriptTypography();
+    });
+
+    document.getElementById('toggleContrastBtn').addEventListener('click', (e) => {
+      state.darkReader = !state.darkReader;
+      document.querySelectorAll('.teleprompter-card').forEach(card => {
+        card.classList.toggle('teleprompter-dark', state.darkReader);
+      });
+      e.currentTarget.classList.toggle('bg-charcoal', state.darkReader);
+      e.currentTarget.classList.toggle('text-white', state.darkReader);
+    });
+
+    // Auto-scroll suave del Teleprompter
+    const scrollSpeedSlider = document.getElementById('scrollSpeedSlider');
+    scrollSpeedSlider.addEventListener('input', (e) => {
+      state.scrollSpeed = Number(e.target.value);
+      document.getElementById('scrollSpeedValue').textContent = state.scrollSpeed;
+    });
+
+    document.getElementById('toggleAutoScrollBtn').addEventListener('click', () => {
+      state.autoScrollActive = !state.autoScrollActive;
+      const label = document.getElementById('autoScrollLabel');
+      const icon = document.getElementById('autoScrollIcon');
+
+      if (state.autoScrollActive) {
+        label.textContent = 'Pausar scroll';
+        icon.setAttribute('data-lucide', 'pause');
+        lucide.createIcons();
+        runAutoScrollLoop();
+      } else {
+        label.textContent = 'Auto-scroll';
+        icon.setAttribute('data-lucide', 'play');
+        lucide.createIcons();
+        cancelAnimationFrame(state.autoScrollRaf);
+      }
+    });
+
+    function runAutoScrollLoop() {
+      if (!state.autoScrollActive) return;
+      const pxPerFrame = state.scrollSpeed * 0.14;
+      const itzelArea = document.getElementById('itzelScriptTextarea');
+      const julioArea = document.getElementById('julioScriptTextarea');
+
+      if (!document.getElementById('itzelScriptCard').classList.contains('hidden')) {
+        itzelArea.scrollTop += pxPerFrame;
+      }
+      if (!document.getElementById('julioScriptCard').classList.contains('hidden')) {
+        julioArea.scrollTop += pxPerFrame;
+      }
+
+      state.autoScrollRaf = requestAnimationFrame(runAutoScrollLoop);
+    }
+
+    // ============================================================================
+    // ESCALETA DE 16 MINUTOS Y MARCADORES DE CORTE EN VIVO
+    // ============================================================================
+    function renderRundownBlocks() {
+      const container = document.getElementById('rundownBlocksContainer');
+      container.innerHTML = '';
+
+      state.rundown.forEach((item, index) => {
+        const row = document.createElement('div');
+        row.className = 'p-3.5 rounded-2xl bg-cream border border-sandBorder flex flex-col sm:flex-row sm:items-center gap-3';
+        row.innerHTML = `
+          <div class="flex items-center gap-2 shrink-0">
+            <span class="px-2.5 py-1 rounded-xl bg-terracottaSoft text-terracottaDark font-mono text-xs font-bold">
+              ${item.time}
+            </span>
+            <input
+              data-idx="${index}"
+              data-field="title"
+              type="text"
+              value="${item.title}"
+              class="rundown-input font-bold text-sm text-charcoal bg-transparent focus:bg-ivory px-2 py-1 rounded-lg focus:outline-none"
+            />
+          </div>
+          <input
+            data-idx="${index}"
+            data-field="note"
+            type="text"
+            value="${item.note}"
+            class="rundown-input flex-1 text-xs text-warmGray bg-transparent focus:bg-ivory px-2 py-1 rounded-lg focus:outline-none"
+          />
+        `;
+        container.appendChild(row);
+      });
+
+      container.querySelectorAll('.rundown-input').forEach(inp => {
+        inp.addEventListener('change', async (e) => {
+          const idx = Number(e.target.dataset.idx);
+          const field = e.target.dataset.field;
+          state.rundown[idx][field] = e.target.value;
+          if (state.mode === 'cloud' && db && state.roomCode) {
+            await updateDoc(getRoomDocRef(state.roomCode), { rundown: state.rundown });
+          }
+        });
+      });
+    }
+
+    document.getElementById('addRundownBlockBtn').addEventListener('click', async () => {
+      state.rundown.push({
+        time: '15:00 - 16:00',
+        title: 'Bloque Extra',
+        note: 'Notas rápidas para esta sección...'
+      });
+      renderRundownBlocks();
+      if (state.mode === 'cloud' && db && state.roomCode) {
+        await updateDoc(getRoomDocRef(state.roomCode), { rundown: state.rundown });
+      }
+    });
+
+    function getCurrentRecordingSeconds() {
+      if (!state.isRecording) return 0;
+      const activeMs = state.isPaused ? 0 : Date.now() - state.segmentStartTime;
+      return (state.accumulatedElapsedMs + activeMs) / 1000;
+    }
+
+    // Marcadores de corte durante la grabación
+    document.getElementById('markCutBtn').addEventListener('click', async () => {
+      if (!state.isRecording) return;
+      const elapsedSec = getCurrentRecordingSeconds();
+      const newMarker = {
+        time: formatMMSS(elapsedSec),
+        who: state.selectedRole === 'itzel' ? 'Itzel' : 'Julio',
+        label: 'Revisar / cortar error'
+      };
+      state.markers.push(newMarker);
+      renderMarkersList();
+      showToast(`Corte marcado en ${newMarker.time}`, 'warm');
+
+      if (state.mode === 'cloud' && db && state.roomCode) {
+        await updateDoc(getRoomDocRef(state.roomCode), { markers: state.markers });
+      }
+    });
+
+    function renderMarkersList() {
+      const list = document.getElementById('markersList');
+      document.getElementById('cutCountBadge').textContent = state.markers.length;
+
+      if (state.markers.length === 0) {
+        list.innerHTML = `<p class="text-warmGray italic py-2">Aún no hay marcas. Pulsa "Marcar corte" mientras graban si hay algún error.</p>`;
+        return;
+      }
+
+      list.innerHTML = state.markers
+        .map(
+          m => `
+          <div class="px-3 py-2 rounded-xl bg-terracottaSoft/50 border border-terracotta/25 flex items-center justify-between">
+            <span class="font-mono font-bold text-terracottaDark">${m.time}</span>
+            <span class="text-charcoal font-medium">${m.label}</span>
+            <span class="text-[10px] text-warmGray">(${m.who})</span>
+          </div>
+        `
+        )
+        .join('');
+    }
+
+    document.getElementById('clearMarkersBtn').addEventListener('click', async () => {
+      state.markers = [];
+      renderMarkersList();
+      if (state.mode === 'cloud' && db && state.roomCode) {
+        await updateDoc(getRoomDocRef(state.roomCode), { markers: [] });
+      }
+    });
+
+    // ============================================================================
+    // GRABACIÓN LOCAL EN ALTA CALIDAD (GRABAR, PAUSAR/REANUDAR, DETENER - 16 MIN)
+    // ============================================================================
+    document.getElementById('masterRecordBtn').addEventListener('click', async () => {
+      if (!state.isRecording) {
+        await startLocalRecording(true);
+      } else {
+        await stopLocalRecording(true);
+      }
+    });
+
+    document.getElementById('pauseResumeBtn').addEventListener('click', () => {
+      if (!state.isRecording || !state.mediaRecorder) return;
+
+      const pauseText = document.getElementById('pauseResumeText');
+      const pauseIcon = document.getElementById('pauseResumeIcon');
+
+      if (!state.isPaused) {
+        if (state.mediaRecorder.state === 'recording') {
+          state.mediaRecorder.pause();
+        }
+        state.accumulatedElapsedMs += Date.now() - state.segmentStartTime;
+        state.isPaused = true;
+
+        pauseText.textContent = 'Reanudar';
+        pauseIcon.setAttribute('data-lucide', 'play');
+        document.getElementById('recLiveDot').className = 'w-2.5 h-2.5 rounded-full bg-amber-500';
+        document.getElementById('micStatusText').textContent = 'En pausa';
+        lucide.createIcons();
+        showToast('Grabación en pausa', 'info');
+      } else {
+        if (state.mediaRecorder.state === 'paused') {
+          state.mediaRecorder.resume();
+        }
+        state.segmentStartTime = Date.now();
+        state.isPaused = false;
+
+        pauseText.textContent = 'Pausar';
+        pauseIcon.setAttribute('data-lucide', 'pause');
+        document.getElementById('recLiveDot').className = 'w-2.5 h-2.5 rounded-full bg-red-600 rec-dot';
+        document.getElementById('micStatusText').textContent = 'Grabando...';
+        lucide.createIcons();
+        showToast('Grabación reanudada', 'success');
+      }
+    });
+
+    async function startLocalRecording(broadcastToRoom = true) {
+      if (state.isRecording) return;
+
+      try {
+        const ctx = getAudioContext();
+        const stream = await navigator.mediaDevices.getUserMedia({
+          audio: {
+            echoCancellation: true,
+            noiseSuppression: true,
+            autoGainControl: false
+          }
+        });
+
+        state.micStream = stream;
+        state.recordedChunks = [];
+        state.isRecording = true;
+        state.isPaused = false;
+        state.accumulatedElapsedMs = 0;
+        state.segmentStartTime = Date.now();
+        state.warned14 = false;
+
+        const source = ctx.createMediaStreamSource(stream);
+        const analyser = ctx.createAnalyser();
+        analyser.fftSize = 256;
+        source.connect(analyser);
+
+        const recorder = new MediaRecorder(stream);
+        state.mediaRecorder = recorder;
+
+        recorder.ondataavailable = (e) => {
+          if (e.data && e.data.size > 0) {
+            state.recordedChunks.push(e.data);
+          }
+        };
+
+        recorder.onstop = async () => {
+          const audioBlob = new Blob(state.recordedChunks, { type: recorder.mimeType || 'audio/webm' });
+          saveBackupToIndexedDB(state.selectedRole, audioBlob);
+          await assignAudioBlobToRole(state.selectedRole, audioBlob);
+        };
+
+        recorder.start(500);
+
+        if (broadcastToRoom && state.mode === 'cloud' && db && state.roomCode) {
+          await updateDoc(getRoomDocRef(state.roomCode), {
+            isRecording: true,
+            recordingStartedAt: Date.now()
+          });
+        }
+
+        // Actualizar UI
+        const btn = document.getElementById('masterRecordBtn');
+        btn.classList.remove('bg-terracotta', 'hover:bg-terracottaDark');
+        btn.classList.add('bg-red-600', 'hover:bg-red-700');
+        document.getElementById('masterRecordText').textContent = 'Detener';
+        document.getElementById('masterRecordIcon').setAttribute('data-lucide', 'square');
+        document.getElementById('recLiveDot').className = 'w-2.5 h-2.5 rounded-full bg-red-600 rec-dot';
+        document.getElementById('markCutBtn').disabled = false;
+        document.getElementById('pauseResumeBtn').disabled = false;
+        document.getElementById('pauseResumeText').textContent = 'Pausar';
+        document.getElementById('pauseResumeIcon').setAttribute('data-lucide', 'pause');
+        document.getElementById('micStatusText').textContent = 'Grabando...';
+
+        const bar = document.getElementById('sixteenMinProgressBar');
+        bar.className = 'h-full bg-sage transition-all duration-300 w-0';
+        lucide.createIcons();
+
+        // Animar Vúmetro
+        const freqData = new Uint8Array(analyser.frequencyBinCount);
+        function updateMeter() {
+          if (!state.isRecording) {
+            document.getElementById('liveMicMeter').style.width = '0%';
+            document.getElementById('micDbText').textContent = '0%';
+            return;
+          }
+          if (!state.isPaused) {
+            analyser.getByteFrequencyData(freqData);
+            let sum = 0;
+            for (let i = 0; i < freqData.length; i++) sum += freqData[i];
+            const avg = sum / freqData.length;
+            const pct = Math.min(100, Math.round((avg / 100) * 100));
+            document.getElementById('liveMicMeter').style.width = `${pct}%`;
+            document.getElementById('micDbText').textContent = `${pct}%`;
+          }
+          requestAnimationFrame(updateMeter);
+        }
+        updateMeter();
+
+        // Cronómetro de 16 minutos con alerta amarilla a los 14:00 min
+        state.recTimerInterval = setInterval(() => {
+          const elapsed = getCurrentRecordingSeconds();
+          document.getElementById('mainTimerDisplay').textContent = formatMMSS(elapsed);
+
+          const pctTime = Math.min(100, (elapsed / MAX_EPISODE_SECONDS) * 100);
+          bar.style.width = `${pctTime}%`;
+
+          if (elapsed >= 14 * 60 && !state.warned14) {
+            state.warned14 = true;
+            bar.classList.remove('bg-sage');
+            bar.classList.add('bg-amber-500');
+            showToast('¡14:00 minutos! Quedan 2 minutos para el cierre.', 'amber');
+          }
+
+          if (elapsed >= MAX_EPISODE_SECONDS) {
+            showToast('Se alcanzaron los 16:00 minutos. Cierre automático de toma.', 'warm');
+            stopLocalRecording(true);
+          }
+        }, 250);
+
+      } catch (err) {
+        console.error(err);
+        showToast('Permite el acceso al micrófono para poder grabar.', 'error');
+      }
+    }
+
+    async function stopLocalRecording(broadcastToRoom = true) {
+      if (!state.isRecording) return;
+      state.isRecording = false;
+      state.isPaused = false;
+      clearInterval(state.recTimerInterval);
+
+      if (state.mediaRecorder && state.mediaRecorder.state !== 'inactive') {
+        state.mediaRecorder.stop();
+      }
+      if (state.micStream) {
+        state.micStream.getTracks().forEach(t => t.stop());
+        state.micStream = null;
+      }
+
+      if (broadcastToRoom && state.mode === 'cloud' && db && state.roomCode) {
+        await updateDoc(getRoomDocRef(state.roomCode), { isRecording: false });
+      }
+
+      const btn = document.getElementById('masterRecordBtn');
+      btn.classList.add('bg-terracotta', 'hover:bg-terracottaDark');
+      btn.classList.remove('bg-red-600', 'hover:bg-red-700');
+      document.getElementById('masterRecordText').textContent = 'Grabar';
+      document.getElementById('masterRecordIcon').setAttribute('data-lucide', 'mic');
+      document.getElementById('recLiveDot').className = 'w-2.5 h-2.5 rounded-full bg-warmGray/40';
+      document.getElementById('markCutBtn').disabled = true;
+      document.getElementById('pauseResumeBtn').disabled = true;
+      document.getElementById('micStatusText').textContent = 'Mic listo';
+      lucide.createIcons();
+
+      showToast('Grabación guardada. Revisa la pestaña "Unir Pistas (.WAV)".', 'success');
+    }
+
+    // ============================================================================
+    // GESTIÓN DE PISTAS INDIVIDUALES, VISTA PREVIA MEZCLADA Y EXPORTACIÓN .WAV
+    // ============================================================================
+    async function assignAudioBlobToRole(role, blob) {
+      try {
+        const ctx = getAudioContext();
+        const arrayBuffer = await blob.arrayBuffer();
+        const decodedBuffer = await ctx.decodeAudioData(arrayBuffer);
+
+        if (state.tracks[role].url) {
+          URL.revokeObjectURL(state.tracks[role].url);
+        }
+
+        const url = URL.createObjectURL(blob);
+        state.tracks[role] = {
+          blob,
+          buffer: decodedBuffer,
+          duration: decodedBuffer.duration,
+          url
+        };
+
+        const player = document.getElementById(`${role}AudioPlayer`);
+        player.src = url;
+        player.classList.remove('hidden');
+
+        document.getElementById(`${role}TrackStatus`).textContent = `Audio listo (${decodedBuffer.duration.toFixed(1)}s)`;
+        document.getElementById(`${role}TrackStatus`).className = 'text-xs text-sageDark font-semibold';
+
+        updateMergeButtonsState();
+      } catch (err) {
+        console.error(err);
+        showToast('Error al procesar el archivo de audio.', 'error');
+      }
+    }
+
+    document.getElementById('manualUploadItzelAudio').addEventListener('change', async (e) => {
+      const file = e.target.files?.[0];
+      if (file) {
+        await assignAudioBlobToRole('itzel', file);
+        showToast('Audio de Itzel cargado en el mezclador', 'success');
+      }
+      e.target.value = '';
+    });
+
+    document.getElementById('manualUploadJulioAudio').addEventListener('change', async (e) => {
+      const file = e.target.files?.[0];
+      if (file) {
+        await assignAudioBlobToRole('julio', file);
+        showToast('Audio de Julio cargado en el mezclador', 'success');
+      }
+      e.target.value = '';
+    });
+
+    function updateMergeButtonsState() {
+      const hasAny = !!(state.tracks.itzel.buffer || state.tracks.julio.buffer);
+      document.getElementById('exportMergedWavBtn').disabled = !hasAny;
+      document.getElementById('previewMixBtn').disabled = !hasAny;
+      if (hasAny) {
+        document.getElementById('tracksReadyBadge').classList.remove('hidden');
+      }
+    }
+
+    document.getElementById('itzelGainSlider').addEventListener('input', (e) => {
+      const val = Number(e.target.value);
+      state.itzelGain = val / 100;
+      document.getElementById('itzelGainLabel').textContent = `${val}%`;
+    });
+
+    document.getElementById('julioGainSlider').addEventListener('input', (e) => {
+      const val = Number(e.target.value);
+      state.julioGain = val / 100;
+      document.getElementById('julioGainLabel').textContent = `${val}%`;
+    });
+
+    document.getElementById('syncOffsetSlider').addEventListener('input', (e) => {
+      state.syncOffsetMs = Number(e.target.value);
+      document.getElementById('syncOffsetLabel').textContent = `${state.syncOffsetMs} ms`;
+    });
+
+    // Función compartida para renderizar la mezcla de Itzel y Julio a WAV Blob
+    async function renderMergedWavBlob() {
+      const itzelBuf = state.tracks.itzel.buffer;
+      const julioBuf = state.tracks.julio.buffer;
+      if (!itzelBuf && !julioBuf) return null;
+
+      const sampleRate = 44100;
+      const offsetSec = state.syncOffsetMs / 1000;
+
+      const itzelStart = offsetSec < 0 ? Math.abs(offsetSec) : 0;
+      const julioStart = offsetSec > 0 ? offsetSec : 0;
+
+      const itzelEnd = itzelBuf ? itzelStart + itzelBuf.duration : 0;
+      const julioEnd = julioBuf ? julioStart + julioBuf.duration : 0;
+      const totalDuration = Math.max(itzelEnd, julioEnd, 0.5) + 0.2;
+
+      const offlineCtx = new OfflineAudioContext(2, Math.ceil(totalDuration * sampleRate), sampleRate);
+
+      // Compresor suave para equilibrar ambas voces
+      const compressor = offlineCtx.createDynamicsCompressor();
+      compressor.threshold.setValueAtTime(-18, 0);
+      compressor.knee.setValueAtTime(16, 0);
+      compressor.ratio.setValueAtTime(3.2, 0);
+      compressor.attack.setValueAtTime(0.01, 0);
+      compressor.release.setValueAtTime(0.2, 0);
+      compressor.connect(offlineCtx.destination);
+
+      if (itzelBuf) {
+        const srcI = offlineCtx.createBufferSource();
+        srcI.buffer = itzelBuf;
+        const gainI = offlineCtx.createGain();
+        gainI.gain.setValueAtTime(state.itzelGain, 0);
+        srcI.connect(gainI);
+        gainI.connect(compressor);
+        srcI.start(itzelStart);
+      }
+
+      if (julioBuf) {
+        const srcJ = offlineCtx.createBufferSource();
+        srcJ.buffer = julioBuf;
+        const gainJ = offlineCtx.createGain();
+        gainJ.gain.setValueAtTime(state.julioGain, 0);
+        srcJ.connect(gainJ);
+        gainJ.connect(compressor);
+        srcJ.start(julioStart);
+      }
+
+      const rendered = await offlineCtx.startRendering();
+      return audioBufferToWav(rendered);
+    }
+
+    // Vista previa mezclada en pantalla
+    document.getElementById('previewMixBtn').addEventListener('click', async () => {
+      const btn = document.getElementById('previewMixBtn');
+      btn.disabled = true;
+      showToast('Generando vista previa mezclada...', 'info');
+      try {
+        const wavBlob = await renderMergedWavBlob();
+        if (!wavBlob) return;
+        const url = URL.createObjectURL(wavBlob);
+        const box = document.getElementById('mergedPreviewBox');
+        const audioEl = document.getElementById('mergedPreviewAudio');
+        box.classList.remove('hidden');
+        audioEl.src = url;
+        audioEl.play();
+      } catch (err) {
+        console.error(err);
+        showToast('No se pudo generar la vista previa.', 'error');
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    // Descargar Episodio (.WAV)
+    document.getElementById('exportMergedWavBtn').addEventListener('click', async () => {
+      const btn = document.getElementById('exportMergedWavBtn');
+      btn.disabled = true;
+      showToast('Uniendo y nivelando voces de Itzel y Julio...', 'info');
+
+      try {
+        const wavBlob = await renderMergedWavBlob();
+        if (!wavBlob) return;
+
+        const url = URL.createObjectURL(wavBlob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `El_Respiro_de_Mama_Itzel_y_Julio_${state.roomCode || 'Sesion'}.wav`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 5000);
+
+        showToast('¡Archivo .WAV descargado! Listo para llevar al Estudio de Edición.', 'success');
+      } catch (err) {
+        console.error(err);
+        showToast('Ocurrió un error al generar el archivo .WAV.', 'error');
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    function audioBufferToWav(buffer) {
+      const numChannels = buffer.numberOfChannels;
+      const sampleRate = buffer.sampleRate;
+      const numSamples = buffer.length;
+      const bytesPerSample = 2;
+      const blockAlign = numChannels * bytesPerSample;
+      const dataSize = numSamples * blockAlign;
+      const arrayBuffer = new ArrayBuffer(44 + dataSize);
+      const view = new DataView(arrayBuffer);
+
+      const writeStr = (offset, str) => {
+        for (let i = 0; i < str.length; i++) view.setUint8(offset + i, str.charCodeAt(i));
+      };
+
+      writeStr(0, 'RIFF');
+      view.setUint32(4, 36 + dataSize, true);
+      writeStr(8, 'WAVE');
+      writeStr(12, 'fmt ');
+      view.setUint32(16, 16, true);
+      view.setUint16(20, 1, true);
+      view.setUint16(22, numChannels, true);
+      view.setUint32(24, sampleRate, true);
+      view.setUint32(28, sampleRate * blockAlign, true);
+      view.setUint16(32, blockAlign, true);
+      view.setUint16(34, 16, true);
+      writeStr(36, 'data');
+      view.setUint32(40, dataSize, true);
+
+      const channels = [];
+      for (let c = 0; c < numChannels; c++) channels.push(buffer.getChannelData(c));
+
+      let offset = 44;
+      for (let i = 0; i < numSamples; i++) {
+        for (let c = 0; c < numChannels; c++) {
+          const s = Math.max(-1, Math.min(1, channels[c][i]));
+          view.setInt16(offset, s < 0 ? s * 0x8000 : s * 0x7FFF, true);
+          offset += 2;
+        }
+      }
+      return new Blob([arrayBuffer], { type: 'audio/wav' });
+    }
+
+    window.addEventListener('load', () => {
+      initCloudServices();
+    });
+  </script>
+</body>
+</html>
